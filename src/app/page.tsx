@@ -26,6 +26,7 @@ import { useState } from "react";
 import HeroTechPills from "@/components/HeroTechPills";
 import { SectionTitle } from "@/components/home/section-title";
 import MagneticElement from "@/components/MagneticElement";
+import { NotebooksShowcase } from "@/components/NotebooksShowcase";
 import ResumeButton from "@/components/ResumeButton";
 import RotatingTypewriter from "@/components/RotatingTypewriter";
 import {
@@ -42,6 +43,7 @@ import {
   EXPERIENCE,
   focusAreas,
   HOMEPAGE_DATA,
+  NOTEBOOKS,
   PERSONAL_DATA,
   PROJECTS,
 } from "@/db/cv";
@@ -360,6 +362,23 @@ export default function Home() {
           columns={1}
           gap={20}
         />
+      </motion.section>
+
+      {/* Interactive notebooks ---------------------------------------------- */}
+      <motion.section
+        variants={itemVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: "some" }}
+        className="flex flex-col gap-8"
+      >
+        <SectionTitle
+          kicker={HOMEPAGE_DATA.sections.notebooks.kicker}
+          title={HOMEPAGE_DATA.sections.notebooks.title}
+        >
+          {HOMEPAGE_DATA.sections.notebooks.description}
+        </SectionTitle>
+        <NotebooksShowcase notebooks={NOTEBOOKS} />
       </motion.section>
     </div>
   );

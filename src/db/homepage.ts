@@ -54,6 +54,12 @@ export const HOMEPAGE_DATA = {
       title: "Selected case studies",
       linkText: "view all projects",
     },
+    notebooks: {
+      kicker: "notes // interactive",
+      title: "Sketched notebooks & playgrounds",
+      description:
+        "Hand-crafted visual notebooks with runnable code, compiler puzzles, and printable cheat sheets.",
+    },
   },
   buttons: {
     projects: "launch projects",
