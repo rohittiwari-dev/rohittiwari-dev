@@ -12,3 +12,4 @@ export * from "./projects_page";
 export * from "./skills";
 export * from "./stack_stats";
 export * from "./tech_stack";
+export * from "./notebooks";
