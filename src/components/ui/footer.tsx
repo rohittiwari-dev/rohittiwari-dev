@@ -7,6 +7,7 @@ import {
   IconBrandX,
 } from "@tabler/icons-react";
 import { ArrowUpRight, Mail, MapPin } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { PERSONAL_DATA } from "../../db/cv";
 
@@ -72,9 +73,11 @@ export function Footer() {
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-3">
             <div className="relative flex size-9 items-center justify-center overflow-hidden ">
-              <img
+              <Image
                 src="/icon.png"
                 alt={PERSONAL_DATA.initials}
+                width={36}
+                height={36}
                 className="h-full w-full object-cover"
               />
             </div>

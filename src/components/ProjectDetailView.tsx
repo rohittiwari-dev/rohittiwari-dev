@@ -17,6 +17,7 @@ import {
   Zap,
 } from "lucide-react";
 import { motion, type Variants } from "motion/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
 import EditorPanel from "@/components/EditorPanel";
@@ -146,15 +147,35 @@ export default function ProjectDetailView({ project }: { project: Project }) {
           <div className="relative aspect-[16/9] w-full sm:aspect-[16/6]">
             {/* accent base / fallback */}
             <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/30 via-fuchsia-500/20 to-emerald-500/30" />
-            <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.15] mix-blend-overlay" />
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.14]"
+              style={{
+                backgroundImage:
+                  "radial-gradient(rgba(255,255,255,0.45) 0.5px, transparent 0.5px)",
+                backgroundSize: "6px 6px",
+              }}
+            />
             {typedProject.image && imageOk ? (
-              // biome-ignore lint/performance/noImgElement: remote project banner with onError fallback; remote domains not configured for next/image
-              <img
-                src={typedProject.image}
-                alt={typedProject.title}
-                onError={() => setImageOk(false)}
-                className="absolute inset-0 h-full w-full object-cover"
-              />
+              typedProject.image.startsWith("/") ? (
+                <Image
+                  src={typedProject.image}
+                  alt={typedProject.title}
+                  fill
+                  fetchPriority="high"
+                  sizes="(max-width: 1280px) 100vw, 1200px"
+                  onError={() => setImageOk(false)}
+                  className="object-cover"
+                />
+              ) : (
+                // biome-ignore lint/performance/noImgElement: remote project banner with onError fallback; remote domains not configured for next/image
+                <img
+                  src={typedProject.image}
+                  alt={typedProject.title}
+                  decoding="async"
+                  onError={() => setImageOk(false)}
+                  className="absolute inset-0 h-full w-full object-cover"
+                />
+              )
             ) : null}
             {/* legibility overlay */}
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/10" />

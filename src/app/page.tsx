@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useState } from "react";
 
+import { useRateLimitedCallback } from "@tanstack/react-pacer";
 import {
   ArrowRight,
   Braces,
@@ -12,6 +12,7 @@ import {
   Layers3,
   Mail,
   MapPin,
+  RefreshCw,
   ServerCog,
   Sparkles,
   Terminal,
@@ -20,11 +21,11 @@ import {
 } from "lucide-react";
 import { motion, type Variants } from "motion/react";
 import Link from "next/link";
+import { useState } from "react";
 
 import HeroTechPills from "@/components/HeroTechPills";
 import { SectionTitle } from "@/components/home/section-title";
 import MagneticElement from "@/components/MagneticElement";
-import { ProjectCard } from "@/components/project-card";
 import ResumeButton from "@/components/ResumeButton";
 import RotatingTypewriter from "@/components/RotatingTypewriter";
 import {
@@ -35,6 +36,7 @@ import {
 } from "@/components/ui/card";
 import { CornerPluses } from "@/components/ui/corner-plus";
 import { IconCloud } from "@/components/ui/icon-cloud";
+import { VirtualizedProjectList } from "@/components/VirtualizedProjectList";
 import {
   EDUCATION,
   EXPERIENCE,
@@ -99,10 +101,13 @@ export default function Home() {
     PROJECTS.slice(0, 3),
   );
 
-  useEffect(() => {
-    const shuffled = [...PROJECTS].sort(() => Math.random() - 0.5);
-    setFeaturedProjects(shuffled.slice(0, 3));
-  }, []);
+  const shuffleFeatured = useRateLimitedCallback(
+    () => {
+      const shuffled = [...PROJECTS].sort(() => Math.random() - 0.5);
+      setFeaturedProjects(shuffled.slice(0, 3));
+    },
+    { limit: 6, window: 5000, windowType: "sliding" },
+  );
 
   return (
     <div className="mx-auto flex w-full max-w-7xl flex-col gap-20 px-4 pb-24 sm:px-8 lg:px-12">
@@ -231,7 +236,7 @@ export default function Home() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: "some" }}
         className="flex flex-col gap-8"
       >
         <SectionTitle
@@ -246,7 +251,7 @@ export default function Home() {
             return (
               <Card
                 key={area.title}
-                className="relative overflow-visible border-white/10 bg-black/10 text-zinc-100 backdrop-blur-xl"
+                className="relative overflow-visible border-white/10 bg-[#06080f]/82 text-zinc-100"
               >
                 <CornerPluses
                   size={10}
@@ -275,7 +280,7 @@ export default function Home() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: "some" }}
         className="flex flex-col gap-8"
       >
         <SectionTitle
@@ -325,27 +330,36 @@ export default function Home() {
           kicker={HOMEPAGE_DATA.sections.projects.kicker}
           title={HOMEPAGE_DATA.sections.projects.title}
         >
-          <Link
-            href="/projects"
-            className="group inline-flex items-center gap-2 font-mono text-cyan-200 transition hover:text-cyan-100"
-          >
-            {HOMEPAGE_DATA.sections.projects.linkText}
-            <ArrowRight
-              size={14}
-              className="transition group-hover:translate-x-1"
-            />
-          </Link>
+          <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={shuffleFeatured}
+              className="group inline-flex items-center gap-1.5 border border-white/10 bg-white/[0.03] px-3 py-1.5 font-mono text-xs text-zinc-300 transition hover:border-cyan-300/40 hover:text-cyan-100"
+            >
+              <RefreshCw
+                size={12}
+                className="transition-transform duration-300 group-hover:rotate-90"
+              />
+              shuffle picks
+            </button>
+            <Link
+              href="/projects"
+              className="group inline-flex items-center gap-2 font-mono text-cyan-200 transition hover:text-cyan-100"
+            >
+              {HOMEPAGE_DATA.sections.projects.linkText}
+              <ArrowRight
+                size={14}
+                className="transition group-hover:translate-x-1"
+              />
+            </Link>
+          </div>
         </SectionTitle>
-        <div className="grid gap-5">
-          {featuredProjects.map((project, index) => (
-            <ProjectCard
-              key={project.title}
-              project={project}
-              index={index}
-              orientation="horizontal"
-            />
-          ))}
-        </div>
+        <VirtualizedProjectList
+          projects={featuredProjects}
+          orientation="horizontal"
+          columns={1}
+          gap={20}
+        />
       </motion.section>
     </div>
   );

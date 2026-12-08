@@ -30,6 +30,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { CornerPluses } from "@/components/ui/corner-plus";
+import { VirtualizedGrid } from "@/components/VirtualizedGrid";
 import {
   ABOUT_PAGE_DATA,
   aboutParagraphs,
@@ -91,6 +92,10 @@ const educationTimeline: TimelineEntry[] = EDUCATION.map((item) => ({
   description: item.description,
 })).sort(byNewest);
 
+const sortedCertificates = [...CERTIFICATES].sort((a, b) =>
+  b.date.localeCompare(a.date),
+);
+
 const experienceYears = formatYearsCount(totalYears(EXPERIENCE));
 const educationYears = formatYearsCount(totalYears(EDUCATION));
 
@@ -126,7 +131,7 @@ function Timeline({
           >
             <Icon size={13} />
           </span>
-          <div className="border border-white/10 bg-black/40 p-5 backdrop-blur-xl transition hover:border-white/20">
+          <div className="border border-white/10 bg-[#06080f]/86 p-5 transition hover:border-white/20">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <Badge
                 variant="outline"
@@ -273,7 +278,7 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: "some" }}
       >
         <EditorPanel
           filename={ABOUT_PAGE_DATA.editorPanel.filename}
@@ -315,7 +320,7 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: "some" }}
         className="grid gap-4 md:grid-cols-2 xl:grid-cols-4"
       >
         {ABOUT_PAGE_DATA.profileModules.map((module) => {
@@ -323,7 +328,7 @@ export default function AboutPage() {
           return (
             <Card
               key={module.label}
-              className="relative overflow-visible border-white/10 bg-black/30 text-zinc-100 backdrop-blur-xl"
+              className="relative overflow-visible border-white/10 bg-[#06080f]/82 text-zinc-100"
             >
               <CornerPluses
                 size={10}
@@ -351,7 +356,7 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
         className="grid gap-x-10 gap-y-12 lg:grid-cols-2"
       >
         <div className="space-y-6">
@@ -382,7 +387,7 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
         className="space-y-6"
       >
         <SectionLabel>
@@ -418,59 +423,62 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
         className="space-y-6"
       >
         <SectionLabel>
           {ABOUT_PAGE_DATA.certifications.label} — {CERTIFICATES.length} logged
         </SectionLabel>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-          {[...CERTIFICATES]
-            .sort((a, b) => b.date.localeCompare(a.date))
-            .map((item) => (
-              <Card
-                key={item.title}
-                size="sm"
-                className="group/cert relative overflow-visible border-white/10 bg-black/40 text-zinc-100 backdrop-blur-xl transition hover:border-amber-300/30"
-              >
-                <CornerPluses
-                  size={10}
-                  strokeWidth={0.75}
-                  className="text-cyan-300/60"
-                />
-                <CardHeader>
-                  <div className="flex items-start gap-3">
-                    <div className="grid size-9 shrink-0 place-items-center border border-amber-300/20 bg-amber-300/10 text-amber-300">
-                      <Award size={16} />
-                    </div>
-                    <div className="min-w-0">
-                      <CardTitle className="text-sm leading-snug text-white">
-                        {item.url ? (
-                          <a
-                            href={item.url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-start gap-1.5 transition-colors hover:text-amber-200 hover:underline"
-                          >
-                            {item.title}
-                            <ExternalLink
-                              size={12}
-                              className="mt-0.5 shrink-0 opacity-60"
-                            />
-                          </a>
-                        ) : (
-                          item.title
-                        )}
-                      </CardTitle>
-                      <CardDescription className="mt-1.5 font-mono text-[11px] text-zinc-500">
-                        {item.institution} · {new Date(item.date).getFullYear()}
-                      </CardDescription>
-                    </div>
+        <VirtualizedGrid
+          items={sortedCertificates}
+          columns={{ base: 1, sm: 2, lg: 3, xl: 4 }}
+          estimateRowHeight={122}
+          gap={12}
+          overscan={3}
+          getItemKey={(item) => item.title}
+          renderItem={(item) => (
+            <Card
+              size="sm"
+              className="group/cert relative h-full overflow-visible border-white/10 bg-[#06080f]/86 text-zinc-100 transition hover:border-amber-300/30"
+            >
+              <CornerPluses
+                size={10}
+                strokeWidth={0.75}
+                className="text-cyan-300/60"
+              />
+              <CardHeader>
+                <div className="flex items-start gap-3">
+                  <div className="grid size-9 shrink-0 place-items-center border border-amber-300/20 bg-amber-300/10 text-amber-300">
+                    <Award size={16} />
                   </div>
-                </CardHeader>
-              </Card>
-            ))}
-        </div>
+                  <div className="min-w-0">
+                    <CardTitle className="text-sm leading-snug text-white">
+                      {item.url ? (
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-start gap-1.5 transition-colors hover:text-amber-200 hover:underline"
+                        >
+                          {item.title}
+                          <ExternalLink
+                            size={12}
+                            className="mt-0.5 shrink-0 opacity-60"
+                          />
+                        </a>
+                      ) : (
+                        item.title
+                      )}
+                    </CardTitle>
+                    <CardDescription className="mt-1.5 font-mono text-[11px] text-zinc-500">
+                      {item.institution} · {item.date.slice(0, 4)}
+                    </CardDescription>
+                  </div>
+                </div>
+              </CardHeader>
+            </Card>
+          )}
+        />
       </motion.section>
 
       {/* Interests ---------------------------------------------------------- */}
@@ -478,7 +486,7 @@ export default function AboutPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
         className="space-y-6"
       >
         <SectionLabel>{ABOUT_PAGE_DATA.interests.label}</SectionLabel>

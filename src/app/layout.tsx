@@ -36,6 +36,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased dark`}
     >
       <body className="min-h-full flex flex-col bg-black text-zinc-100 overflow-x-hidden selection:bg-cyan-500/30 selection:text-cyan-100 relative">
@@ -55,7 +56,7 @@ export default function RootLayout({
         {/* Main content area */}
         <main
           id="main-content"
-          className="flex-1 flex flex-col w-full py-12 relative z-10 overflow-hidden"
+          className="flex-1 flex flex-col w-full py-12 relative z-10 overflow-x-clip"
         >
           {children}
         </main>

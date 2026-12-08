@@ -2,7 +2,7 @@
 
 import { Atom, Pause, Play } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 // How long each orbital stays active before auto-advancing.
@@ -56,23 +56,41 @@ function distribute(skills: string[]) {
 export default function SkillsNucleus({ groups }: SkillsNucleusProps) {
   const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [inView, setInView] = useState(true);
+  const containerRef = useRef<HTMLDivElement>(null);
   const group = groups[active];
   const buckets = distribute(group.skills);
 
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        setInView(Boolean(entries[0]?.isIntersecting));
+      },
+      { rootMargin: "100px" },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
   // Auto-advance through the orbitals; resets whenever `active` changes
-  // (manual click) and halts while paused / hovered.
+  // (manual click) and halts while paused / hovered / offscreen.
   // biome-ignore lint/correctness/useExhaustiveDependencies: `active` re-arms the timer after each rotation so it keeps cycling
   useEffect(() => {
-    if (paused) return;
+    if (paused || !inView) return;
     const id = setTimeout(() => {
       setActive((current) => (current + 1) % groups.length);
     }, AUTO_ROTATE_MS);
     return () => clearTimeout(id);
-  }, [active, paused, groups.length]);
+  }, [active, paused, inView, groups.length]);
+
+  const animationPlayState = inView && !paused ? "running" : "paused";
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: hover-to-pause is a progressive enhancement; the explicit, keyboard-accessible pause button offers the same control
     <div
+      ref={containerRef}
       className="grid items-center gap-8 lg:grid-cols-[1fr_0.8fr]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
@@ -131,6 +149,7 @@ export default function SkillsNucleus({ groups }: SkillsNucleusProps) {
                     style={{
                       animation: `nucleus-orbit ${ring.duration}s linear infinite`,
                       animationDirection: ring.reverse ? "reverse" : "normal",
+                      animationPlayState,
                     }}
                   >
                     {electrons.map((skill, i) => {
@@ -154,6 +173,7 @@ export default function SkillsNucleus({ groups }: SkillsNucleusProps) {
                               animationDirection: ring.reverse
                                 ? "normal"
                                 : "reverse",
+                              animationPlayState,
                             }}
                           >
                             <span
@@ -227,7 +247,7 @@ export default function SkillsNucleus({ groups }: SkillsNucleusProps) {
             className="h-full origin-left bg-gradient-to-r from-cyan-400 to-emerald-400"
             style={{
               animation: `nucleus-progress ${AUTO_ROTATE_MS}ms linear forwards`,
-              animationPlayState: paused ? "paused" : "running",
+              animationPlayState,
             }}
           />
         </div>

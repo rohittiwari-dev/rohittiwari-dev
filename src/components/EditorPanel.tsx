@@ -1,8 +1,8 @@
 "use client";
 
-import { cn } from "@/lib/utils";
 import { motion } from "motion/react";
 import type { ReactNode } from "react";
+import { cn } from "@/lib/utils";
 
 interface EditorPanelProps {
   children: ReactNode;
@@ -22,7 +22,7 @@ export default function EditorPanel({
   return (
     <motion.div
       className={cn(
-        "group/editor relative flex flex-col overflow-hidden rounded-none border border-white/10 bg-[#06070b]/72 font-mono shadow-2xl shadow-cyan-950/20 backdrop-blur-2xl",
+        "group/editor relative flex flex-col overflow-hidden rounded-none border border-white/10 bg-[#06070b]/88 font-mono shadow-2xl shadow-cyan-950/20",
         "before:pointer-events-none before:absolute before:inset-0 before:bg-[linear-gradient(120deg,rgba(34,211,238,0.13),transparent_35%,rgba(236,72,153,0.1)_70%,transparent)] before:opacity-70",
         className,
       )}

@@ -9,6 +9,11 @@ import {
   IconBrandX,
 } from "@tabler/icons-react";
 import {
+  useDebouncedCallback,
+  useRateLimiter,
+  useThrottledCallback,
+} from "@tanstack/react-pacer";
+import {
   AlertCircle,
   ArrowRight,
   Check,
@@ -21,7 +26,7 @@ import {
   Send,
 } from "lucide-react";
 import { motion, type Variants } from "motion/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import EditorPanel from "@/components/EditorPanel";
 import ResumeButton from "@/components/ResumeButton";
 import { Badge } from "@/components/ui/badge";
@@ -141,6 +146,7 @@ type FormState = {
 type FormErrors = Partial<Record<keyof FormState, string>>;
 
 const emptyForm: FormState = { name: "", email: "", subject: "", message: "" };
+const DRAFT_STORAGE_KEY = "portfolio.contact.draft";
 
 type Status = "idle" | "sending" | "sent" | "error";
 
@@ -151,20 +157,68 @@ export default function ContactPage() {
   const [status, setStatus] = useState<Status>("idle");
   const [serverError, setServerError] = useState<string | null>(null);
 
-  const copyValue = async (label: string, value: string) => {
+  useEffect(() => {
     try {
-      await navigator.clipboard.writeText(value);
-      setCopied(label);
-      window.setTimeout(() => setCopied(null), 1600);
+      const saved = window.sessionStorage.getItem(DRAFT_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as Partial<FormState>;
+        setForm({
+          name: parsed.name ?? "",
+          email: parsed.email ?? "",
+          subject: parsed.subject ?? "",
+          message: parsed.message ?? "",
+        });
+      }
     } catch {
-      setCopied(null);
+      // Ignore storage access issues
     }
-  };
+  }, []);
+
+  const persistDraft = useDebouncedCallback(
+    (nextForm: FormState) => {
+      try {
+        if (
+          !nextForm.name &&
+          !nextForm.email &&
+          !nextForm.subject &&
+          !nextForm.message
+        ) {
+          window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+          return;
+        }
+        window.sessionStorage.setItem(
+          DRAFT_STORAGE_KEY,
+          JSON.stringify(nextForm),
+        );
+      } catch {
+        // Ignore storage quota errors
+      }
+    },
+    { wait: 350 },
+  );
+
+  const copyValue = useThrottledCallback(
+    async (label: string, value: string) => {
+      try {
+        await navigator.clipboard.writeText(value);
+        setCopied(label);
+        window.setTimeout(() => setCopied(null), 1600);
+      } catch {
+        setCopied(null);
+      }
+    },
+    { wait: 300, leading: true, trailing: false },
+  );
 
   const update =
     (key: keyof FormState) =>
     (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-      setForm((f) => ({ ...f, [key]: e.target.value }));
+      const value = e.target.value;
+      setForm((f) => {
+        const next = { ...f, [key]: value };
+        persistDraft(next);
+        return next;
+      });
       setErrors((prev) => ({ ...prev, [key]: undefined }));
     };
 
@@ -179,19 +233,7 @@ export default function ContactPage() {
     return next;
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setServerError(null);
-    const found = validate();
-    if (Object.keys(found).length > 0) {
-      // Move focus to the first field that failed validation.
-      const firstInvalid = (["name", "email", "message"] as const).find(
-        (key) => found[key],
-      );
-      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
-      return;
-    }
-
+  const submitMessage = async () => {
     setStatus("sending");
     try {
       const res = await fetch("/api/contact", {
@@ -213,11 +255,45 @@ export default function ContactPage() {
 
       setStatus("sent");
       setForm(emptyForm);
+      try {
+        window.sessionStorage.removeItem(DRAFT_STORAGE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
       window.setTimeout(() => setStatus("idle"), 6000);
     } catch {
       setServerError("Network error — check your connection and try again.");
       setStatus("error");
     }
+  };
+
+  const submitRateLimiter = useRateLimiter(submitMessage, {
+    limit: 3,
+    window: 30000,
+    windowType: "sliding",
+    onReject: () => {
+      setServerError(
+        "Slow down slightly — you can send up to 3 messages every 30 seconds.",
+      );
+      setStatus("error");
+    },
+  });
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (status === "sending") return;
+    setServerError(null);
+    const found = validate();
+    if (Object.keys(found).length > 0) {
+      // Move focus to the first field that failed validation.
+      const firstInvalid = (["name", "email", "message"] as const).find(
+        (key) => found[key],
+      );
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
+    submitRateLimiter.maybeExecute();
   };
 
   return (
@@ -252,7 +328,7 @@ export default function ContactPage() {
         variants={itemVariants}
         initial="hidden"
         whileInView="visible"
-        viewport={{ once: true, amount: 0.15 }}
+        viewport={{ once: true, amount: "some" }}
         className="grid gap-6 lg:grid-cols-[1.15fr_0.85fr]"
       >
         {/* Compose form */}

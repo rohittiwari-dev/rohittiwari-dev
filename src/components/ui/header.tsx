@@ -1,6 +1,7 @@
 "use client";
 
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { PERSONAL_DATA } from "../../db/cv";
@@ -43,7 +44,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-50 w-full font-mono text-sm">
-      <nav className="relative flex flex-col items-center justify-between border-b border-white/10 bg-black/60 backdrop-blur-xl sm:flex-row">
+      <nav className="relative flex flex-col items-center justify-between border-b border-white/10 bg-[#05070c]/92 backdrop-blur-md sm:flex-row">
         {/* Brand / prompt */}
         <div className="flex w-full items-center border-b border-white/10 sm:w-auto sm:border-b-0">
           <Link
@@ -51,9 +52,11 @@ export function Header() {
             className="flex h-12 w-14 shrink-0 items-center justify-center transition-colors"
           >
             <div className="relative flex h-6 w-6 items-center justify-center overflow-hidden ">
-              <img
+              <Image
                 src="/icon.png"
                 alt={PERSONAL_DATA.initials}
+                width={24}
+                height={24}
                 className="h-full w-full object-cover"
               />
             </div>
